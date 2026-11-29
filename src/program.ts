@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { Command } from "commander";
 import {
   formatChangelog,
+  formatChangelogJson,
   formatChangelogSections,
   gatherChangelog,
   gatherChangelogByTag,
@@ -301,6 +302,7 @@ export function buildProgram(): Command {
     .option("--to-tag <tag>", "like --to, but the ref must be an existing tag")
     .option("--by-tag", "split into one section per version tag")
     .option("--write", "prepend the result to CHANGELOG.md (implies --by-tag)")
+    .option("--format <format>", "output format: markdown or json", "markdown")
     .action(
       async (opts: {
         from?: string;
@@ -309,8 +311,16 @@ export function buildProgram(): Command {
         toTag?: string;
         byTag?: boolean;
         write?: boolean;
+        format: string;
       }) => {
         try {
+          if (opts.format !== "markdown" && opts.format !== "json") {
+            throw new Error('--format must be "markdown" or "json"');
+          }
+          const json = opts.format === "json";
+          if (json && opts.write) {
+            throw new Error("--format json cannot be combined with --write");
+          }
           if (opts.fromTag || opts.toTag) {
             if (opts.fromTag && opts.from) {
               throw new Error("--from-tag cannot be combined with --from");
@@ -341,7 +351,11 @@ export function buildProgram(): Command {
               throw new Error("--by-tag cannot be combined with --from/--to");
             }
             const sections = await gatherChangelogByTag(getRoot());
-            console.log(formatChangelogSections(sections));
+            console.log(
+              json
+                ? formatChangelogJson(sections)
+                : formatChangelogSections(sections),
+            );
             return;
           }
           const groups = await gatherChangelog(getRoot(), opts.from, opts.to);
@@ -353,7 +367,11 @@ export function buildProgram(): Command {
                 compare: opts.from ? `${opts.from}...${opts.to}` : undefined,
               }
             : undefined;
-          console.log(formatChangelog(groups, heading, links));
+          console.log(
+            json
+              ? formatChangelogJson([{ heading, groups, links }])
+              : formatChangelog(groups, heading, links),
+          );
         } catch (err) {
           console.error(err instanceof Error ? err.message : String(err));
           process.exitCode = 1;

@@ -309,3 +309,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `health` now has an optional "Tests" check. New `findTests` in `src/health.ts` passes when a `test`/`tests`/`__tests__`/`spec`/`specs` directory exists or `package.json` has a `test` script other than the npm placeholder. It is optional, so it shows as WARN when missing and never affects the score. Tests cover directory, real script, placeholder script and empty repo; README example updated.
 - Decisions: reused `checkOptional` so no wiring changes; no new dependencies.
 - Next: `changelog --format json`.
+
+## 2026-11-29
+
+- Done: `changelog --format json` prints structured output: an array of sections (`version`, `compareUrl`, `groups` by type with `entries` including `url`). New `formatChangelogJson` in `src/changelog.ts`; works with the single-range and `--by-tag` modes. Invalid formats and `--write` combos give friendly errors. Tests cover grouping, links and the no-remote case; README documents it.
+- Decisions: always an array (even for one range) for a stable shape; reuses `ChangelogSection`; no new dependencies.
+- Next: `changelog`: dedicated "Breaking changes" section.

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   formatChangelog,
+  formatChangelogJson,
   formatChangelogSections,
   gatherChangelog,
   gatherChangelogByTag,
@@ -306,5 +307,42 @@ describe("gatherChangelogByTag links", () => {
     add("a", "feat: one");
     const out = formatChangelogSections(await gatherChangelogByTag(cwd));
     expect(out).not.toContain("](");
+  });
+});
+
+describe("formatChangelogJson", () => {
+  it("groups by version and type with links", async () => {
+    const { cwd, add, run } = makeRepo();
+    run("remote", "add", "origin", "git@github.com:o/r.git");
+    add("a", "feat(x)!: one");
+    run("tag", "v1.0.0");
+    add("b", "fix: two");
+    const data = JSON.parse(
+      formatChangelogJson(await gatherChangelogByTag(cwd)),
+    );
+    expect(data.map((s: { version: string }) => s.version)).toEqual([
+      "Unreleased",
+      "v1.0.0",
+    ]);
+    expect(data[0].compareUrl).toBe(
+      "https://github.com/o/r/compare/v1.0.0...HEAD",
+    );
+    expect(data[0].groups[0].type).toBe("fix");
+    const entry = data[1].groups[0].entries[0];
+    expect(entry).toMatchObject({
+      scope: "x",
+      description: "one",
+      breaking: true,
+    });
+    expect(entry.url).toContain("https://github.com/o/r/commit/");
+  });
+
+  it("uses null links without a GitHub origin", () => {
+    const out = JSON.parse(
+      formatChangelogJson([{ heading: "Unreleased", groups: [] }]),
+    );
+    expect(out).toEqual([
+      { version: "Unreleased", compareUrl: null, groups: [] },
+    ]);
   });
 });

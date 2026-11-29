@@ -208,6 +208,37 @@ export function formatChangelogSections(sections: ChangelogSection[]): string {
     .join("\n\n");
 }
 
+/** Structured changelog section, as printed by `changelog --format json`. */
+export interface ChangelogJsonSection {
+  version: string;
+  compareUrl: string | null;
+  groups: {
+    type: string;
+    title: string;
+    entries: (ChangelogEntry & { url: string | null })[];
+  }[];
+}
+
+/** Render sections as pretty JSON grouped by version and then commit type. */
+export function formatChangelogJson(sections: ChangelogSection[]): string {
+  const out: ChangelogJsonSection[] = sections.map((s) => ({
+    version: s.heading,
+    compareUrl:
+      s.links?.compare !== undefined
+        ? `${s.links.repoUrl}/compare/${s.links.compare}`
+        : null,
+    groups: s.groups.map((g) => ({
+      type: g.type,
+      title: g.title,
+      entries: g.entries.map((e) => ({
+        ...e,
+        url: s.links ? `${s.links.repoUrl}/commit/${e.hash}` : null,
+      })),
+    })),
+  }));
+  return JSON.stringify(out, null, 2);
+}
+
 const CHANGELOG_TITLE = "# Changelog";
 
 /** Split an existing changelog into its title-less body sections keyed by `## ` heading. */
