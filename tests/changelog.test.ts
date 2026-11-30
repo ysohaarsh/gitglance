@@ -81,6 +81,10 @@ describe("formatChangelog", () => {
       [
         "## Unreleased",
         "",
+        "### Breaking changes",
+        "",
+        "- crash (abcdefg)",
+        "",
         "### Features",
         "",
         "- **cli:** add flag (1234567)",
@@ -90,6 +94,28 @@ describe("formatChangelog", () => {
         "- **BREAKING** crash (abcdefg)",
       ].join("\n"),
     );
+  });
+
+  it("omits the breaking section when nothing is breaking", () => {
+    const out = formatChangelog(
+      groupCommits([commit("1234567890", "feat: add flag")]),
+      "Unreleased",
+    );
+    expect(out).not.toContain("Breaking changes");
+  });
+
+  it("collects breaking footers from several types", () => {
+    const out = formatChangelog(
+      groupCommits([
+        commit("a".repeat(40), "fix: x", "BREAKING CHANGE: y"),
+        commit("b".repeat(40), "feat(api)!: z"),
+      ]),
+      "v1",
+    );
+    const section = out.split("### Features")[0] ?? "";
+    expect(section).toContain("### Breaking changes");
+    expect(section).toContain("**api:** z (bbbbbbb)");
+    expect(section).toContain("x (aaaaaaa)");
   });
 
   it("links hashes and the compare range when links are given", () => {
@@ -335,6 +361,8 @@ describe("formatChangelogJson", () => {
       breaking: true,
     });
     expect(entry.url).toContain("https://github.com/o/r/commit/");
+    expect(data[1].breakingChanges).toHaveLength(1);
+    expect(data[1].breakingChanges[0].description).toBe("one");
   });
 
   it("uses null links without a GitHub origin", () => {
@@ -342,7 +370,12 @@ describe("formatChangelogJson", () => {
       formatChangelogJson([{ heading: "Unreleased", groups: [] }]),
     );
     expect(out).toEqual([
-      { version: "Unreleased", compareUrl: null, groups: [] },
+      {
+        version: "Unreleased",
+        compareUrl: null,
+        breakingChanges: [],
+        groups: [],
+      },
     ]);
   });
 });

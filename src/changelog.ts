@@ -90,6 +90,13 @@ export async function originRepoUrl(cwd: string): Promise<string | null> {
   }
 }
 
+const BREAKING_TITLE = "Breaking changes";
+
+/** All breaking entries across groups, in group display order. */
+export function breakingEntries(groups: ChangelogGroup[]): ChangelogEntry[] {
+  return groups.flatMap((g) => g.entries.filter((e) => e.breaking));
+}
+
 /** Render grouped commits as Markdown, linking hashes when `links` is given. */
 export function formatChangelog(
   groups: ChangelogGroup[],
@@ -104,17 +111,21 @@ export function formatChangelog(
     lines.push("", "No changes.");
     return lines.join("\n");
   }
+  const line = (e: ChangelogEntry, marker: boolean): string => {
+    const scope = e.scope ? `**${e.scope}:** ` : "";
+    const breaking = marker && e.breaking ? "**BREAKING** " : "";
+    const short = e.hash.slice(0, 7);
+    const ref = links ? `[${short}](${links.repoUrl}/commit/${e.hash})` : short;
+    return `- ${breaking}${scope}${e.description} (${ref})`;
+  };
+  const breaking = breakingEntries(groups);
+  if (breaking.length > 0) {
+    lines.push("", `### ${BREAKING_TITLE}`, "");
+    for (const e of breaking) lines.push(line(e, false));
+  }
   for (const group of groups) {
     lines.push("", `### ${group.title}`, "");
-    for (const e of group.entries) {
-      const scope = e.scope ? `**${e.scope}:** ` : "";
-      const breaking = e.breaking ? "**BREAKING** " : "";
-      const short = e.hash.slice(0, 7);
-      const ref = links
-        ? `[${short}](${links.repoUrl}/commit/${e.hash})`
-        : short;
-      lines.push(`- ${breaking}${scope}${e.description} (${ref})`);
-    }
+    for (const e of group.entries) lines.push(line(e, true));
   }
   return lines.join("\n");
 }
@@ -212,6 +223,7 @@ export function formatChangelogSections(sections: ChangelogSection[]): string {
 export interface ChangelogJsonSection {
   version: string;
   compareUrl: string | null;
+  breakingChanges: (ChangelogEntry & { url: string | null })[];
   groups: {
     type: string;
     title: string;
@@ -223,6 +235,10 @@ export interface ChangelogJsonSection {
 export function formatChangelogJson(sections: ChangelogSection[]): string {
   const out: ChangelogJsonSection[] = sections.map((s) => ({
     version: s.heading,
+    breakingChanges: breakingEntries(s.groups).map((e) => ({
+      ...e,
+      url: s.links ? `${s.links.repoUrl}/commit/${e.hash}` : null,
+    })),
     compareUrl:
       s.links?.compare !== undefined
         ? `${s.links.repoUrl}/compare/${s.links.compare}`

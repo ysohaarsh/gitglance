@@ -315,3 +315,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `changelog --format json` prints structured output: an array of sections (`version`, `compareUrl`, `groups` by type with `entries` including `url`). New `formatChangelogJson` in `src/changelog.ts`; works with the single-range and `--by-tag` modes. Invalid formats and `--write` combos give friendly errors. Tests cover grouping, links and the no-remote case; README documents it.
 - Decisions: always an array (even for one range) for a stable shape; reuses `ChangelogSection`; no new dependencies.
 - Next: `changelog`: dedicated "Breaking changes" section.
+
+## 2026-11-30
+
+- Done: `changelog` now renders a leading "Breaking changes" section listing every breaking commit (`!` or `BREAKING CHANGE:` footer) across types; entries keep their **BREAKING** marker in their type group. JSON output gains a per-version `breakingChanges` array. New `breakingEntries` helper in `src/changelog.ts`; tests cover footers, `!`, the no-breaking case and JSON; README documents it.
+- Decisions: breaking entries are listed in both places so type groups stay complete; the section is omitted when empty; no new dependencies.
+- Next: `summary --since <date>`.
