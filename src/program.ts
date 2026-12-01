@@ -382,28 +382,38 @@ export function buildProgram(): Command {
   program.commands
     .find((c) => c.name() === "summary")
     ?.option("--days <n>", "summarize commits from the last N days", "7")
+    .option(
+      "--since <date>",
+      "summarize commits since this date (overrides --days)",
+    )
     .option("--dry-run", "print the prompt without calling the API")
-    .action(async (opts: { days: string; dryRun?: boolean }, cmd: Command) => {
-      try {
-        const config = loadConfig(getRoot());
-        const days = fromConfig(cmd, "days", opts.days, config.days);
-        if (!Number.isInteger(days) || days <= 0) {
-          throw new Error("--days must be a positive integer");
+    .action(
+      async (
+        opts: { days: string; since?: string; dryRun?: boolean },
+        cmd: Command,
+      ) => {
+        try {
+          const config = loadConfig(getRoot());
+          const days = fromConfig(cmd, "days", opts.days, config.days);
+          if (!Number.isInteger(days) || days <= 0) {
+            throw new Error("--days must be a positive integer");
+          }
+          console.log(
+            await summarize(
+              getRoot(),
+              days,
+              process.env,
+              undefined,
+              opts.dryRun === true,
+              opts.since,
+            ),
+          );
+        } catch (err) {
+          console.error(err instanceof Error ? err.message : String(err));
+          process.exitCode = 1;
         }
-        console.log(
-          await summarize(
-            getRoot(),
-            days,
-            process.env,
-            undefined,
-            opts.dryRun === true,
-          ),
-        );
-      } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exitCode = 1;
-      }
-    });
+      },
+    );
 
   program
     .command("completion")

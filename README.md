@@ -197,6 +197,7 @@ npx gitglance changelog --write    # prepend new sections to CHANGELOG.md (Unrel
 ```bash
 export ANTHROPIC_API_KEY=...
 npx gitglance summary --days 7   # AI summary of the last 7 days of commits
+npx gitglance summary --since 2026-11-01   # summarize everything since a date (overrides --days)
 ```
 
 `--dry-run` prints the exact prompt that would be sent, without needing a key or making any network call:

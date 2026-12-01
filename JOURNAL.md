@@ -321,3 +321,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `changelog` now renders a leading "Breaking changes" section listing every breaking commit (`!` or `BREAKING CHANGE:` footer) across types; entries keep their **BREAKING** marker in their type group. JSON output gains a per-version `breakingChanges` array. New `breakingEntries` helper in `src/changelog.ts`; tests cover footers, `!`, the no-breaking case and JSON; README documents it.
 - Decisions: breaking entries are listed in both places so type groups stay complete; the section is omitted when empty; no new dependencies.
 - Next: `summary --since <date>`.
+
+## 2026-12-01
+
+- Done: `summary --since <date>` summarizes commits since a date and overrides `--days`. `summarize` and `buildPrompt` take an optional `since`; the prompt and the "no commits" message mention the date. Refactored `summarize` so dry-run and real paths share one commit lookup. Tests cover the prompt wording and the empty range; README documents it.
+- Decisions: the date is passed straight to `git log --since` (same as `stats --since`); no new dependencies.
+- Next: config file defaults for `--fail-under`, `--limit` and `--since`.

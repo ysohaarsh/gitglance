@@ -86,4 +86,17 @@ describe("summary", () => {
     const body = vi.mocked(f).mock.calls[0]?.[1].body ?? "";
     expect(body).toContain("feat: hello");
   });
+
+  it("--since replaces the days range in the prompt", async () => {
+    const f = okFetch("x");
+    const out = await summarize(repo(), 7, {}, f, true, "2000-01-01");
+    expect(out).toContain("since 2000-01-01");
+    expect(out).not.toContain("last 7 day(s)");
+    expect(out).toContain("feat: hello");
+  });
+
+  it("reports no commits when --since is in the future", async () => {
+    const out = await summarize(repo(), 7, {}, undefined, true, "2999-01-01");
+    expect(out).toBe("No commits since 2999-01-01.");
+  });
 });

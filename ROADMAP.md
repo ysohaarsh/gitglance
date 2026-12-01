@@ -74,5 +74,5 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `health`: check for a test directory or test script as an optional check
 - [x] `changelog --format json`: structured output grouped by version and type
 - [x] `changelog`: honor `!` and `BREAKING CHANGE:` with a dedicated "Breaking changes" section
-- [ ] `summary --since <date>`: alternative to `--days` for choosing the summary range
+- [x] `summary --since <date>`: alternative to `--days` for choosing the summary range
 - [ ] Config file: allow default values for `--fail-under`, `--limit` and `--since`

@@ -18,12 +18,17 @@ export const NO_KEY_MESSAGE =
   "The summary command needs an Anthropic API key. Set ANTHROPIC_API_KEY and run again.";
 
 /** Build the prompt sent to the model from a list of commits. */
-export function buildPrompt(commits: Commit[], days: number): string {
+export function buildPrompt(
+  commits: Commit[],
+  days: number,
+  since?: string,
+): string {
+  const range = since ? `since ${since}` : `over the last ${days} day(s)`;
   const lines = commits
     .slice(0, MAX_COMMITS)
     .map((c) => `- ${c.date.slice(0, 10)} ${c.authorName}: ${c.subject}`);
   return [
-    `Summarize the work done in this git repository over the last ${days} day(s).`,
+    `Summarize the work done in this git repository ${range}.`,
     "Write a short plain-English summary (3-6 sentences or bullets) grouped by theme.",
     "",
     "Commits:",
@@ -68,22 +73,24 @@ export async function requestSummary(
   return text;
 }
 
-/** Summarize commits from the last `days` days; never throws on a missing key. */
+/** Summarize commits from the last `days` days (or since a date); never throws on a missing key. */
 export async function summarize(
   cwd: string,
   days: number,
   env: NodeJS.ProcessEnv = process.env,
   fetchFn?: FetchLike,
   dryRun = false,
+  since?: string,
 ): Promise<string> {
-  if (dryRun) {
-    const commits = await getCommits(cwd, { since: `${days} days ago` });
-    if (commits.length === 0) return `No commits in the last ${days} day(s).`;
-    return buildPrompt(commits, days);
-  }
   const apiKey = env.ANTHROPIC_API_KEY;
-  if (!apiKey) return NO_KEY_MESSAGE;
-  const commits = await getCommits(cwd, { since: `${days} days ago` });
-  if (commits.length === 0) return `No commits in the last ${days} day(s).`;
-  return requestSummary(buildPrompt(commits, days), apiKey, fetchFn);
+  if (!dryRun && !apiKey) return NO_KEY_MESSAGE;
+  const commits = await getCommits(cwd, { since: since ?? `${days} days ago` });
+  if (commits.length === 0) {
+    return since
+      ? `No commits since ${since}.`
+      : `No commits in the last ${days} day(s).`;
+  }
+  const prompt = buildPrompt(commits, days, since);
+  if (dryRun) return prompt;
+  return requestSummary(prompt, apiKey as string, fetchFn);
 }
