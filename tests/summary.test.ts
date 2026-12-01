@@ -96,7 +96,7 @@ describe("summary", () => {
   });
 
   it("reports no commits when --since is in the future", async () => {
-    const out = await summarize(repo(), 7, {}, undefined, true, "2999-01-01");
-    expect(out).toBe("No commits since 2999-01-01.");
+    const out = await summarize(repo(), 7, {}, undefined, true, "2035-01-01");
+    expect(out).toBe("No commits since 2035-01-01.");
   });
 });
