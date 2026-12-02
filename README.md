@@ -107,11 +107,12 @@ Put a `.gitglancerc.json` in the repository root to set defaults (it is also fou
   "since": "2024-01-01",
   "staleDays": 60,
   "maxFileSize": 512,
-  "days": 14
+  "days": 14,
+  "failUnder": 70
 }
 ```
 
-Supported keys: `limit`, `since`, `until` (stats), `maxFileSize`, `staleDays` (health) and `days` (summary). Unknown keys or wrong types produce an error.
+Supported keys: `limit`, `since`, `until` (stats; `since` also applies to summary), `maxFileSize`, `staleDays`, `failUnder` (health, 0-100) and `days` (summary). Unknown keys or wrong types produce an error.
 
 ### Analyzing another repository
 

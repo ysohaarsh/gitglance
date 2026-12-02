@@ -243,11 +243,11 @@ export function buildProgram(): Command {
         },
         cmd: Command,
       ) => {
+        const config = loadConfig(getRoot());
         const failUnder =
           opts.failUnder === undefined
-            ? undefined
+            ? config.failUnder
             : parseFailUnder(opts.failUnder);
-        const config = loadConfig(getRoot());
         const kb = fromConfig(
           cmd,
           "maxFileSize",
@@ -395,6 +395,7 @@ export function buildProgram(): Command {
         try {
           const config = loadConfig(getRoot());
           const days = fromConfig(cmd, "days", opts.days, config.days);
+          opts.since ??= config.since;
           if (!Number.isInteger(days) || days <= 0) {
             throw new Error("--days must be a positive integer");
           }

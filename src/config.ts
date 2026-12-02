@@ -10,9 +10,16 @@ export interface Config {
   maxFileSize?: number;
   staleDays?: number;
   days?: number;
+  failUnder?: number;
 }
 
-const NUMBER_KEYS = ["limit", "maxFileSize", "staleDays", "days"] as const;
+const NUMBER_KEYS = [
+  "limit",
+  "maxFileSize",
+  "staleDays",
+  "days",
+  "failUnder",
+] as const;
 const STRING_KEYS = ["since", "until"] as const;
 
 /** Validate parsed JSON into a Config; throws a descriptive error. */
@@ -26,6 +33,11 @@ export function parseConfig(raw: unknown): Config {
       if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
         throw new Error(
           `${CONFIG_FILE}: "${key}" must be a non-negative number`,
+        );
+      }
+      if (key === "failUnder" && value > 100) {
+        throw new Error(
+          `${CONFIG_FILE}: "failUnder" must be between 0 and 100`,
         );
       }
       config[key] = value;

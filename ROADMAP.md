@@ -75,4 +75,4 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `changelog --format json`: structured output grouped by version and type
 - [x] `changelog`: honor `!` and `BREAKING CHANGE:` with a dedicated "Breaking changes" section
 - [x] `summary --since <date>`: alternative to `--days` for choosing the summary range
-- [ ] Config file: allow default values for `--fail-under`, `--limit` and `--since`
+- [x] Config file: allow default values for `--fail-under`, `--limit` and `--since`

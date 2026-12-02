@@ -327,3 +327,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `summary --since <date>` summarizes commits since a date and overrides `--days`. `summarize` and `buildPrompt` take an optional `since`; the prompt and the "no commits" message mention the date. Refactored `summarize` so dry-run and real paths share one commit lookup. Tests cover the prompt wording and the empty range; README documents it.
 - Decisions: the date is passed straight to `git log --since` (same as `stats --since`); no new dependencies.
 - Next: config file defaults for `--fail-under`, `--limit` and `--since`.
+
+## 2026-12-02
+
+- Done: `.gitglancerc.json` accepts `failUnder` (0-100) for `health`, and `since` now also applies to `summary`; `limit` and `since` for stats were already supported. CLI flags still win. Config is loaded before `--fail-under` is parsed. Tests cover the validation; README documents the keys.
+- Decisions: `failUnder` over 100 is a config error; a configured `since` overrides `days` for summary, same as the flag; no new dependencies.
+- Next: Phase 8 is complete; add a new batch of roadmap ideas.

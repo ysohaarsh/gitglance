@@ -45,6 +45,12 @@ describe("config", () => {
     expect(() => parseConfig([])).toThrow("JSON object");
   });
 
+  it("accepts failUnder within 0-100 and rejects values above 100", () => {
+    expect(parseConfig({ failUnder: 80 })).toEqual({ failUnder: 80 });
+    expect(() => parseConfig({ failUnder: 101 })).toThrow("between 0 and 100");
+    expect(() => parseConfig({ failUnder: -1 })).toThrow("non-negative");
+  });
+
   it("finds the config in a parent directory", () => {
     const d = tmp();
     writeFileSync(join(d, ".gitglancerc.json"), JSON.stringify({ limit: 7 }));
