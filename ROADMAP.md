@@ -76,3 +76,16 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `changelog`: honor `!` and `BREAKING CHANGE:` with a dedicated "Breaking changes" section
 - [x] `summary --since <date>`: alternative to `--days` for choosing the summary range
 - [x] Config file: allow default values for `--fail-under`, `--limit` and `--since`
+
+## Phase 9: next ideas
+
+- [ ] `stats --no-merges`: ignore merge commits when computing all stats
+- [ ] `stats --compare <ref>`: show commit and contributor deltas versus another ref
+- [ ] `stats`: bus factor estimate (contributors owning most of the commits)
+- [ ] `stats --format markdown`: Markdown table output for contributors and hotspots
+- [ ] `health`: detect missing lockfile alongside package.json as an optional check
+- [ ] `health`: flag files with merge-conflict markers committed
+- [ ] `health --ignore <check>`: skip named checks from the score
+- [ ] `changelog --unreleased`: show only commits since the latest tag
+- [ ] `changelog --scope <name>`: filter entries by Conventional Commit scope
+- [ ] `summary --model <id>`: choose the Claude model, with a config default
