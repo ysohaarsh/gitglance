@@ -34,6 +34,8 @@ export interface LogOptions {
   author?: string;
   /** Revision or range, e.g. "v1.0.0..HEAD". Defaults to HEAD. */
   range?: string;
+  /** Skip merge commits. */
+  noMerges?: boolean;
   maxCount?: number;
 }
 
@@ -124,6 +126,7 @@ export async function getCommits(
   if (options.since) args.push(`--since=${options.since}`);
   if (options.until) args.push(`--until=${options.until}`);
   if (options.author) args.push(...authorArgs(options.author));
+  if (options.noMerges) args.push("--no-merges");
   if (options.maxCount !== undefined)
     args.push(`--max-count=${options.maxCount}`);
   args.push(options.range ?? "HEAD");

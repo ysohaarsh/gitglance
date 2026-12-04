@@ -198,6 +198,46 @@ describe("gatherStats", () => {
     expect(churn.map((f) => f.path).sort()).toEqual(["f1.txt", "f2.txt"]);
   });
 
+  it("ignores merge commits with noMerges", async () => {
+    const cwd = join(base, "merges");
+    mkdirSync(cwd);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "Ada",
+          GIT_AUTHOR_EMAIL: "ada@example.com",
+          GIT_COMMITTER_NAME: "Ada",
+          GIT_COMMITTER_EMAIL: "ada@example.com",
+        },
+      });
+    git("init", "-q", "-b", "main");
+    git("config", "commit.gpgsign", "false");
+    writeFileSync(join(cwd, "a.txt"), "a");
+    git("add", ".");
+    git("commit", "-q", "-m", "base");
+    git("checkout", "-q", "-b", "feat");
+    writeFileSync(join(cwd, "b.txt"), "b");
+    git("add", ".");
+    git("commit", "-q", "-m", "feature");
+    git("checkout", "-q", "main");
+    writeFileSync(join(cwd, "c.txt"), "c");
+    git("add", ".");
+    git("commit", "-q", "-m", "main work");
+    git("merge", "-q", "--no-ff", "-m", "merge feat", "feat");
+    const all = await gatherReport(cwd, 5);
+    const plain = await gatherReport(cwd, 5, { noMerges: true });
+    expect(all.stats.totalCommits).toBe(4);
+    expect(plain.stats.totalCommits).toBe(3);
+    const churn = await gatherChurn(cwd, 10, { noMerges: true });
+    expect(churn.map((f) => f.path).sort()).toEqual([
+      "a.txt",
+      "b.txt",
+      "c.txt",
+    ]);
+  });
+
   it("rejects non-repositories", async () => {
     await expect(gatherStats(join(base, "plain"))).rejects.toThrow(
       "not a git repository",

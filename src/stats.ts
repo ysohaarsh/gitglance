@@ -90,7 +90,7 @@ export async function gatherStats(cwd: string): Promise<RepoStats> {
 /** Optional date bounds, in any format `git log --since/--until` accepts. */
 export type DateRange = Pick<
   LogOptions,
-  "since" | "until" | "author" | "range"
+  "since" | "until" | "author" | "range" | "noMerges"
 >;
 
 /** Stats plus the top `limit` contributors for the repository at `cwd`. */

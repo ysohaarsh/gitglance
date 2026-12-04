@@ -339,3 +339,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: Phase 8 was fully checked, so added Phase 9 to ROADMAP.md with 10 new tasks (stats filters/comparison/bus factor, health extras, changelog filters, summary model option).
 - Decisions: roadmap-only commit per the standing rule; no code changes.
 - Next: `stats --no-merges`.
+
+## 2026-12-04
+
+- Done: `stats --no-merges` ignores merge commits in every section. Added a `noMerges` option to `LogOptions` (`git log --no-merges`), passed through `gatherReport` and `gatherChurn`; wired in the CLI via commander's negatable flag. Test builds a real merge and checks counts and churn; README documents it.
+- Decisions: applies to all sections including hotspots, for consistency; no new dependencies.
+- Next: `stats --compare <ref>`.
