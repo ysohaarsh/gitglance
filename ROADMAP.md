@@ -80,7 +80,7 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 ## Phase 9: next ideas
 
 - [x] `stats --no-merges`: ignore merge commits when computing all stats
-- [ ] `stats --compare <ref>`: show commit and contributor deltas versus another ref
+- [x] `stats --compare <ref>`: show commit and contributor deltas versus another ref
 - [ ] `stats`: bus factor estimate (contributors owning most of the commits)
 - [ ] `stats --format markdown`: Markdown table output for contributors and hotspots
 - [ ] `health`: detect missing lockfile alongside package.json as an optional check

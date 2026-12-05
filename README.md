@@ -40,6 +40,14 @@ Use `--author <text>` to restrict every section to commits whose author name or 
 
 Use `--no-merges` to ignore merge commits in every section (counts, contributors, charts, hotspots).
 
+Use `--compare <ref>` to show commit and contributor deltas of the analyzed ref (HEAD, or `--branch`) versus another ref, e.g. `npx gitglance stats --compare v1.0.0`:
+
+```
+Compared with v1.0.0:
+  Commits:      42 vs 30  (+12)
+  Contributors: 3 vs 2  (+1)
+```
+
 Add `--charts` to print ASCII bar charts of commits per weekday and per hour (author-local time):
 
 ```

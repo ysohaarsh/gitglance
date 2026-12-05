@@ -345,3 +345,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `stats --no-merges` ignores merge commits in every section. Added a `noMerges` option to `LogOptions` (`git log --no-merges`), passed through `gatherReport` and `gatherChurn`; wired in the CLI via commander's negatable flag. Test builds a real merge and checks counts and churn; README documents it.
 - Decisions: applies to all sections including hotspots, for consistency; no new dependencies.
 - Next: `stats --compare <ref>`.
+
+## 2026-12-05
+
+- Done: `stats --compare <ref>` prints commit and contributor deltas of the analyzed ref (HEAD or `--branch`) versus another ref. New `src/compare.ts` (`compareStats`, `formatComparison`) reuses `gatherReport`, so `--since`/`--author`/`--no-merges` apply to both sides. Unknown refs give a friendly error. Tests cover deltas and formatting; README documents it.
+- Decisions: text output only (not added to JSON/CSV yet); compares counts, not per-author diffs; no new dependencies.
+- Next: `stats`: bus factor estimate.

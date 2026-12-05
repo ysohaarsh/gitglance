@@ -12,6 +12,8 @@ import {
   originRepoUrl,
 } from "./changelog.js";
 import { formatChurn, gatherChurn } from "./churn.js";
+import { refExists } from "./git.js";
+import { compareStats, formatComparison } from "./compare.js";
 import { formatCsv } from "./csv.js";
 import { computeStreaks, formatStreaks } from "./streaks.js";
 import { computePace, formatPace } from "./pace.js";
@@ -121,6 +123,10 @@ export function buildProgram(): Command {
     .option("--branch <name>", "analyze this branch or ref instead of HEAD")
     .option("--no-merges", "ignore merge commits in all stats")
     .option(
+      "--compare <ref>",
+      "show commit and contributor deltas versus this ref",
+    )
+    .option(
       "--exclude <glob...>",
       "ignore matching paths in churn hotspots (e.g. package-lock.json)",
     )
@@ -146,6 +152,7 @@ export function buildProgram(): Command {
           until?: string;
           author?: string;
           branch?: string;
+          compare?: string;
           merges: boolean;
         },
         cmd: Command,
@@ -192,9 +199,27 @@ export function buildProgram(): Command {
             return;
           }
           const paint = createPainter(shouldColor());
+          let comparison = "";
+          if (opts.compare) {
+            if (!(await refExists(getRoot(), opts.compare))) {
+              throw new Error(`--compare: unknown ref "${opts.compare}"`);
+            }
+            const other = await gatherReport(getRoot(), limit, {
+              ...range,
+              range: opts.compare,
+            });
+            comparison = formatComparison(
+              compareStats(
+                { label: opts.branch ?? "HEAD", stats },
+                { label: opts.compare, stats: other.stats },
+              ),
+              paint,
+            );
+          }
           console.log(
             [
               formatStats(stats, paint),
+              comparison,
               formatContributors(top, paint),
               opts.streaks ? formatStreaks(computeStreaks(commits), paint) : "",
               opts.pace ? formatPace(computePace(commits), paint) : "",
