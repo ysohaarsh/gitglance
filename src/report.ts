@@ -1,5 +1,6 @@
 import { computeActivity, type Activity } from "./activity.js";
 import type { FileChurn } from "./churn.js";
+import { computeBusFactor, type BusFactor } from "./busfactor.js";
 import { computePace, type Pace } from "./pace.js";
 import { computeStreaks, type Streaks } from "./streaks.js";
 import type { Commit } from "./git.js";
@@ -12,6 +13,7 @@ export interface JsonReport {
   activity: Activity;
   streaks: Streaks;
   pace: Pace;
+  busFactor: BusFactor;
 }
 
 /** Combine all stats sections into one machine-readable report. */
@@ -28,5 +30,6 @@ export function buildJsonReport(
     activity: computeActivity(commits),
     streaks: computeStreaks(commits),
     pace: computePace(commits),
+    busFactor: computeBusFactor(commits),
   };
 }

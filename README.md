@@ -76,6 +76,13 @@ Longest streak: 12 days
 Current streak: 3 days
 ```
 
+Add `--bus-factor` to estimate the bus factor: the smallest number of contributors (matched by email) who together made more than half of the commits. The JSON output always includes a `busFactor` object.
+
+```
+Bus factor: 2 of 7 contributors
+Own >50% of commits: Ann Lee, Bob Ray
+```
+
 Add `--pace` to show the average commits per week (over the span from the first to the last commit, at least one week) and the busiest day ever. The JSON output always includes a `pace` object.
 
 ```

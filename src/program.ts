@@ -17,6 +17,7 @@ import { compareStats, formatComparison } from "./compare.js";
 import { formatCsv } from "./csv.js";
 import { computeStreaks, formatStreaks } from "./streaks.js";
 import { computePace, formatPace } from "./pace.js";
+import { computeBusFactor, formatBusFactor } from "./busfactor.js";
 import {
   computeActivity,
   computeMonthly,
@@ -117,6 +118,7 @@ export function buildProgram(): Command {
     .option("--hotspots", "show the most-changed files")
     .option("--streaks", "show longest and current daily commit streaks")
     .option("--pace", "show average commits per week and the busiest day")
+    .option("--bus-factor", "estimate how many people own most of the commits")
     .option("--since <date>", "only count commits after this date")
     .option("--until <date>", "only count commits before this date")
     .option("--author <text>", "only count commits by this name or email")
@@ -146,6 +148,7 @@ export function buildProgram(): Command {
           exclude?: string[];
           streaks?: boolean;
           pace?: boolean;
+          busFactor?: boolean;
           json?: boolean;
           format: string;
           since?: string;
@@ -223,6 +226,9 @@ export function buildProgram(): Command {
               formatContributors(top, paint),
               opts.streaks ? formatStreaks(computeStreaks(commits), paint) : "",
               opts.pace ? formatPace(computePace(commits), paint) : "",
+              opts.busFactor
+                ? formatBusFactor(computeBusFactor(commits), paint)
+                : "",
               opts.hotspots
                 ? formatChurn(
                     await gatherChurn(getRoot(), limit, churnRange),

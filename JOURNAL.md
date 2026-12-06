@@ -351,3 +351,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `stats --compare <ref>` prints commit and contributor deltas of the analyzed ref (HEAD or `--branch`) versus another ref. New `src/compare.ts` (`compareStats`, `formatComparison`) reuses `gatherReport`, so `--since`/`--author`/`--no-merges` apply to both sides. Unknown refs give a friendly error. Tests cover deltas and formatting; README documents it.
 - Decisions: text output only (not added to JSON/CSV yet); compares counts, not per-author diffs; no new dependencies.
 - Next: `stats`: bus factor estimate.
+
+## 2026-12-06
+
+- Done: `stats --bus-factor` estimates the bus factor: the fewest contributors (by lowercased email) whose commits exceed 50% of the total. New `src/busfactor.ts` (`computeBusFactor`, `formatBusFactor`); the JSON report always includes `busFactor`. Tests cover majority, spread, exact-half and empty cases; README documents it.
+- Decisions: threshold is strictly more than half; commit-count based (not line ownership); no new dependencies.
+- Next: `stats --format markdown`.
