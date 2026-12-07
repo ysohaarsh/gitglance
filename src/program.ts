@@ -15,6 +15,7 @@ import { formatChurn, gatherChurn } from "./churn.js";
 import { refExists } from "./git.js";
 import { compareStats, formatComparison } from "./compare.js";
 import { formatCsv } from "./csv.js";
+import { formatMarkdown } from "./markdown.js";
 import { computeStreaks, formatStreaks } from "./streaks.js";
 import { computePace, formatPace } from "./pace.js";
 import { computeBusFactor, formatBusFactor } from "./busfactor.js";
@@ -135,7 +136,7 @@ export function buildProgram(): Command {
     .option("--json", "print all stats as JSON")
     .option(
       "--format <format>",
-      "output format: text, json or csv (contributors and hotspots)",
+      "output format: text, json, csv or markdown (contributors and hotspots)",
       "text",
     )
     .action(
@@ -168,8 +169,10 @@ export function buildProgram(): Command {
           if (!Number.isInteger(limit) || limit < 0) {
             throw new Error("--limit must be a non-negative integer");
           }
-          if (!["text", "json", "csv"].includes(opts.format)) {
-            throw new Error("--format must be one of: text, json, csv");
+          if (!["text", "json", "csv", "markdown"].includes(opts.format)) {
+            throw new Error(
+              "--format must be one of: text, json, csv, markdown",
+            );
           }
           const format = opts.json ? "json" : opts.format;
           const range = {
@@ -188,6 +191,11 @@ export function buildProgram(): Command {
           if (format === "csv") {
             const hotspots = await gatherChurn(getRoot(), limit, churnRange);
             console.log(formatCsv(top, hotspots));
+            return;
+          }
+          if (format === "markdown") {
+            const hotspots = await gatherChurn(getRoot(), limit, churnRange);
+            console.log(formatMarkdown(top, hotspots));
             return;
           }
           if (format === "json") {

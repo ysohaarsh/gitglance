@@ -357,3 +357,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `stats --bus-factor` estimates the bus factor: the fewest contributors (by lowercased email) whose commits exceed 50% of the total. New `src/busfactor.ts` (`computeBusFactor`, `formatBusFactor`); the JSON report always includes `busFactor`. Tests cover majority, spread, exact-half and empty cases; README documents it.
 - Decisions: threshold is strictly more than half; commit-count based (not line ownership); no new dependencies.
 - Next: `stats --format markdown`.
+
+## 2026-12-07
+
+- Done: `stats --format markdown` prints top contributors and hotspots as two Markdown tables. New `src/markdown.ts` (`formatMarkdown`, `mdCell` escaping pipes/backslashes/newlines); wired into the `--format` validation in `program.ts`. Tests cover escaping, layout and empty data; README documents it.
+- Decisions: mirrors the CSV scope (contributors + hotspots only); no new dependencies.
+- Next: `health`: detect missing lockfile alongside package.json.

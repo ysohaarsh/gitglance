@@ -106,6 +106,8 @@ npx gitglance stats --json | jq .stats.totalCommits
 
 Use `--format csv` to export contributors and hotspots as a single table (`section,name,email,commits`) for spreadsheets. `--limit` and `--since`/`--until` apply; `--json` is shorthand for `--format json`.
 
+Use `--format markdown` to get the same data as two Markdown tables (top contributors and hotspots), ready to paste into a README or issue.
+
 ```bash
 npx gitglance stats --format csv > stats.csv
 ```
