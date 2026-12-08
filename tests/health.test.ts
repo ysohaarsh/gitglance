@@ -7,6 +7,7 @@ import {
   checkBasics,
   checkOptional,
   findTests,
+  findLockfile,
   checkSecrets,
   findSecretFiles,
   checkLargeFiles,
@@ -289,6 +290,22 @@ describe("optional checks", () => {
         .slice(0, 2)
         .map((c) => c.detail),
     ).toEqual(["CONTRIBUTING.md", ".github/SECURITY.md"]);
+  });
+
+  it("checks for a lockfile only when package.json exists", () => {
+    const none = tmp();
+    expect(checkOptional(none).map((c) => c.name)).not.toContain("Lockfile");
+
+    const missing = tmp();
+    writeFileSync(join(missing, "package.json"), "{}");
+    const check = checkOptional(missing).find((c) => c.name === "Lockfile");
+    expect(check).toMatchObject({ passed: false, optional: true });
+
+    writeFileSync(join(missing, "pnpm-lock.yaml"), "");
+    expect(findLockfile(missing)).toBe("pnpm-lock.yaml");
+    expect(
+      checkOptional(missing).find((c) => c.name === "Lockfile")?.passed,
+    ).toBe(true);
   });
 
   it("detects a test directory or a real npm test script", () => {

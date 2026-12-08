@@ -83,7 +83,7 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `stats --compare <ref>`: show commit and contributor deltas versus another ref
 - [x] `stats`: bus factor estimate (contributors owning most of the commits)
 - [x] `stats --format markdown`: Markdown table output for contributors and hotspots
-- [ ] `health`: detect missing lockfile alongside package.json as an optional check
+- [x] `health`: detect missing lockfile alongside package.json as an optional check
 - [ ] `health`: flag files with merge-conflict markers committed
 - [ ] `health --ignore <check>`: skip named checks from the score
 - [ ] `changelog --unreleased`: show only commits since the latest tag

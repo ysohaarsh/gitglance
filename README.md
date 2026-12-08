@@ -177,6 +177,7 @@ PASS  Secrets         no secrets-like files tracked
 WARN  CONTRIBUTING    not found (optional)
 WARN  SECURITY        not found (optional)
 PASS  Tests           tests/
+PASS  Lockfile        package-lock.json
 7/8 checks passed
 Score: 83/100
 Points lost:

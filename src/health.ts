@@ -64,7 +64,21 @@ export function findTests(root: string): string | undefined {
   return undefined;
 }
 
-/** Optional checks: CONTRIBUTING, SECURITY (root, .github or docs) and tests. */
+const LOCKFILES = [
+  "package-lock.json",
+  "yarn.lock",
+  "pnpm-lock.yaml",
+  "bun.lockb",
+  "bun.lock",
+  "npm-shrinkwrap.json",
+];
+
+/** The lockfile found next to a package.json; undefined when absent. */
+export function findLockfile(root: string): string | undefined {
+  return LOCKFILES.find((f) => existsSync(join(root, f)));
+}
+
+/** Optional checks: CONTRIBUTING, SECURITY (root, .github or docs), tests, and a lockfile when package.json exists. */
 export function checkOptional(root: string): HealthCheck[] {
   const find = (pattern: RegExp): string | undefined => {
     for (const dir of ["", ".github", "docs"]) {
@@ -80,6 +94,9 @@ export function checkOptional(root: string): HealthCheck[] {
     ["SECURITY", find(/^security(\.[a-z]+)?$/i)],
     ["Tests", findTests(root)],
   ];
+  if (existsSync(join(root, "package.json"))) {
+    found.push(["Lockfile", findLockfile(root)]);
+  }
   return found.map(([name, file]) => ({
     name,
     passed: file !== undefined,

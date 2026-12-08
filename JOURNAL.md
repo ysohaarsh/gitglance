@@ -363,3 +363,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `stats --format markdown` prints top contributors and hotspots as two Markdown tables. New `src/markdown.ts` (`formatMarkdown`, `mdCell` escaping pipes/backslashes/newlines); wired into the `--format` validation in `program.ts`. Tests cover escaping, layout and empty data; README documents it.
 - Decisions: mirrors the CSV scope (contributors + hotspots only); no new dependencies.
 - Next: `health`: detect missing lockfile alongside package.json.
+
+## 2026-12-08
+
+- Done: `health` now has an optional "Lockfile" check, shown only when a package.json exists. New `findLockfile` in `src/health.ts` recognizes package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml and bun.lock/bun.lockb. Test covers absent package.json, missing lockfile and present lockfile; README example updated.
+- Decisions: optional (WARN, no score impact) like the other extras; skipped entirely for non-Node repos; no new dependencies.
+- Next: `health`: flag files with merge-conflict markers committed.
