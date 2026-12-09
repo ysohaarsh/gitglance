@@ -8,6 +8,7 @@ import {
   checkOptional,
   findTests,
   findLockfile,
+  checkConflictMarkers,
   checkSecrets,
   findSecretFiles,
   checkLargeFiles,
@@ -387,6 +388,37 @@ describe("checkSecrets", () => {
     const check = await checkSecrets(repo(["a.ts", ".env", "x.pem"]));
     expect(check.passed).toBe(false);
     expect(check.detail).toBe("2 tracked: .env, x.pem");
+  });
+});
+
+describe("checkConflictMarkers", () => {
+  function repo(files: Record<string, string>): string {
+    const root = tmp();
+    const git = (...a: string[]) => execFileSync("git", a, { cwd: root });
+    git("init", "-q");
+    for (const [name, text] of Object.entries(files)) {
+      writeFileSync(join(root, name), text);
+    }
+    git("add", ".");
+    return root;
+  }
+
+  it("passes when no markers are committed", async () => {
+    const check = await checkConflictMarkers(
+      repo({ "a.ts": "const s = '<<<<<<< not at line start';\n" }),
+    );
+    expect(check).toMatchObject({ name: "Conflict markers", passed: true });
+  });
+
+  it("fails and lists files with markers", async () => {
+    const check = await checkConflictMarkers(
+      repo({
+        "a.ts": "x\n<<<<<<< HEAD\na\n=======\nb\n>>>>>>> topic\n",
+        "b.ts": "ok\n",
+      }),
+    );
+    expect(check.passed).toBe(false);
+    expect(check.detail).toBe("1 file: a.ts");
   });
 });
 

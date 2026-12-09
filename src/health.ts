@@ -324,6 +324,32 @@ export async function checkTodos(cwd: string): Promise<HealthCheck> {
   };
 }
 
+/** Start-of-line `<<<<<<<` / `>>>>>>>` markers left behind by an unfinished merge. */
+const CONFLICT_PATTERN = "^(<{7}|>{7})( |$)";
+
+/** Fail when tracked text files still contain merge-conflict markers. */
+export async function checkConflictMarkers(cwd: string): Promise<HealthCheck> {
+  const name = "Conflict markers";
+  let out = "";
+  try {
+    out = await runGit(cwd, ["grep", "-c", "-I", "-E", CONFLICT_PATTERN]);
+  } catch {
+    // `git grep` exits 1 when nothing matches; treat that (and non-repos) as none.
+  }
+  const files = parseTodoCounts(out);
+  if (files.length === 0) return { name, passed: true, detail: "none found" };
+  const shown = files
+    .slice(0, 3)
+    .map((f) => f.path)
+    .join(", ");
+  const more = files.length > 3 ? `, +${files.length - 3} more` : "";
+  return {
+    name,
+    passed: false,
+    detail: `${files.length} file${files.length === 1 ? "" : "s"}: ${shown}${more}`,
+  };
+}
+
 const SECRET_EXAMPLE = /\.(example|sample|template|dist)$/i;
 const SECRET_NAME =
   /^(\.env(\..+)?|id_(rsa|dsa|ecdsa|ed25519)|.+\.(pem|key|p12|pfx|jks|keystore))$/i;
@@ -369,6 +395,7 @@ const CHECK_WEIGHTS: Record<string, number> = {
   "Old unmerged branches": 5,
   "TODO/FIXME": 20,
   Secrets: 20,
+  "Conflict markers": 10,
 };
 const DEFAULT_WEIGHT = 10;
 

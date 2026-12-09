@@ -32,6 +32,7 @@ import {
   checkLargeFiles,
   checkOldUnmergedBranches,
   checkStaleBranches,
+  checkConflictMarkers,
   checkSecrets,
   checkTodos,
   computeScore,
@@ -316,6 +317,7 @@ export function buildProgram(): Command {
           await checkOldUnmergedBranches(cwd, days),
           await checkTodos(cwd),
           await checkSecrets(cwd),
+          await checkConflictMarkers(cwd),
           ...checkOptional(cwd),
         ];
         console.log(

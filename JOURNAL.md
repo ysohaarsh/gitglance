@@ -369,3 +369,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `health` now has an optional "Lockfile" check, shown only when a package.json exists. New `findLockfile` in `src/health.ts` recognizes package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml and bun.lock/bun.lockb. Test covers absent package.json, missing lockfile and present lockfile; README example updated.
 - Decisions: optional (WARN, no score impact) like the other extras; skipped entirely for non-Node repos; no new dependencies.
 - Next: `health`: flag files with merge-conflict markers committed.
+
+## 2026-12-09
+
+- Done: `health` has a new scored "Conflict markers" check (weight 10) that fails when tracked text files contain start-of-line `<<<<<<<` or `>>>>>>>` markers. New `checkConflictMarkers` in `src/health.ts` uses `git grep -c -I -E` and reuses `parseTodoCounts`; wired into the health command. Tests cover a clean repo (including a mid-line lookalike) and a conflicted file; README example updated.
+- Decisions: scored rather than optional since committed conflict markers are always a defect; `=======` alone is not matched to avoid Markdown/RST false positives; no new dependencies.
+- Next: `health --ignore <check>`.

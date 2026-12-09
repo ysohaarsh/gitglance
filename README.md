@@ -174,12 +174,13 @@ PASS  Stale branches  none older than 90 days
 PASS  Old unmerged branches  none older than 180 days
 FAIL  TODO/FIXME      12 in 5 files: src/health.ts (4), JOURNAL.md (3), README.md (2), +2 more
 PASS  Secrets         no secrets-like files tracked
+PASS  Conflict markers  none found
 WARN  CONTRIBUTING    not found (optional)
 WARN  SECURITY        not found (optional)
 PASS  Tests           tests/
 PASS  Lockfile        package-lock.json
-7/8 checks passed
-Score: 83/100
+9/10 checks passed
+Score: 85/100
 Points lost:
 -17  TODO/FIXME: 12 in 5 files: src/health.ts (4), JOURNAL.md (3), README.md (2), +2 more
 ```
