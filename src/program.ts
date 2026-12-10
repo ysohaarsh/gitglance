@@ -39,6 +39,7 @@ import {
   formatHealth,
   parseFailUnder,
   buildHealthReport,
+  ignoreChecks,
 } from "./health.js";
 import { createPainter, shouldColor } from "./color.js";
 import { summarize } from "./summary.js";
@@ -275,6 +276,10 @@ export function buildProgram(): Command {
       "--fail-under <score>",
       "exit with code 1 when the health score is below this (0-100)",
     )
+    .option(
+      "--ignore <check...>",
+      "skip the named checks (see output for names); repeatable or comma-separated",
+    )
     .option("--json", "print a machine-readable JSON report")
     .action(
       async (
@@ -282,6 +287,7 @@ export function buildProgram(): Command {
           maxFileSize: string;
           staleDays: string;
           failUnder?: string;
+          ignore?: string[];
           json?: boolean;
         },
         cmd: Command,
@@ -310,7 +316,7 @@ export function buildProgram(): Command {
           throw new Error("--stale-days must be a positive number of days");
         }
         const cwd = getRoot();
-        const checks = [
+        const allChecks = [
           ...checkBasics(cwd),
           await checkLargeFiles(cwd, kb),
           await checkStaleBranches(cwd, days),
@@ -320,6 +326,7 @@ export function buildProgram(): Command {
           await checkConflictMarkers(cwd),
           ...checkOptional(cwd),
         ];
+        const checks = ignoreChecks(allChecks, opts.ignore ?? []);
         console.log(
           opts.json
             ? JSON.stringify(buildHealthReport(checks), null, 2)

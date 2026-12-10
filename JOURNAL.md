@@ -375,3 +375,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `health` has a new scored "Conflict markers" check (weight 10) that fails when tracked text files contain start-of-line `<<<<<<<` or `>>>>>>>` markers. New `checkConflictMarkers` in `src/health.ts` uses `git grep -c -I -E` and reuses `parseTodoCounts`; wired into the health command. Tests cover a clean repo (including a mid-line lookalike) and a conflicted file; README example updated.
 - Decisions: scored rather than optional since committed conflict markers are always a defect; `=======` alone is not matched to avoid Markdown/RST false positives; no new dependencies.
 - Next: `health --ignore <check>`.
+
+## 2026-12-10
+
+- Done: `health --ignore <check>` skips named checks entirely, so they affect neither the score, the pass total nor the output. Accepts repeated values or comma-separated lists, case-insensitive. New `ignoreChecks` in `src/health.ts`; unknown names fail with an error listing the available checks. Tests cover matching, no-op and unknown names; README documents it.
+- Decisions: ignored checks are removed (not shown as skipped) so `--fail-under` and `--json` agree with the displayed report; no config-file default yet; no new dependencies.
+- Next: `changelog --unreleased`.

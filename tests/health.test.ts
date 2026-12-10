@@ -17,6 +17,7 @@ import {
   checkTodos,
   buildHealthReport,
   computeScore,
+  ignoreChecks,
   formatHealth,
   parseLargeFiles,
   parseStaleBranches,
@@ -456,5 +457,27 @@ describe("buildHealthReport", () => {
     expect(report.checks.map((c) => c.optional)).toEqual([false, false, true]);
     expect(report.deductions).toHaveLength(1);
     expect(JSON.parse(JSON.stringify(report))).toEqual(report);
+  });
+});
+
+describe("ignoreChecks", () => {
+  const checks = [
+    { name: "README", passed: true, detail: "ok" },
+    { name: "TODO/FIXME", passed: false, detail: "many" },
+    { name: "LICENSE", passed: false, detail: "missing" },
+  ];
+
+  it("removes named checks case-insensitively, including comma lists", () => {
+    const out = ignoreChecks(checks, ["todo/fixme,license"]);
+    expect(out.map((c) => c.name)).toEqual(["README"]);
+    expect(computeScore(out).score).toBe(100);
+  });
+
+  it("returns all checks when nothing is ignored", () => {
+    expect(ignoreChecks(checks, [])).toHaveLength(3);
+  });
+
+  it("rejects unknown names and lists the available ones", () => {
+    expect(() => ignoreChecks(checks, ["nope"])).toThrow(/nope.*README/);
   });
 });

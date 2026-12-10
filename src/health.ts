@@ -431,6 +431,27 @@ export function parseFailUnder(value: string): number {
   return n;
 }
 
+/** Drop checks named in `--ignore` (case-insensitive, comma-separated values allowed). */
+export function ignoreChecks(
+  checks: HealthCheck[],
+  ignore: string[],
+): HealthCheck[] {
+  const wanted = ignore
+    .flatMap((v) => v.split(","))
+    .map((v) => v.trim().toLowerCase())
+    .filter((v) => v !== "");
+  const known = new Set(checks.map((c) => c.name.toLowerCase()));
+  const unknown = wanted.filter((w) => !known.has(w));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown check for --ignore: ${unknown.join(", ")}. Available: ${checks
+        .map((c) => c.name)
+        .join(", ")}`,
+    );
+  }
+  return checks.filter((c) => !wanted.includes(c.name.toLowerCase()));
+}
+
 export interface HealthReport {
   score: number;
   passed: number;
