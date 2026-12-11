@@ -7,6 +7,7 @@ import {
   formatChangelogSections,
   gatherChangelog,
   gatherChangelogByTag,
+  latestVersionTag,
   prependChangelog,
   resolveTag,
   originRepoUrl,
@@ -352,6 +353,7 @@ export function buildProgram(): Command {
     )
     .option("--to-tag <tag>", "like --to, but the ref must be an existing tag")
     .option("--by-tag", "split into one section per version tag")
+    .option("--unreleased", "only commits since the latest version tag")
     .option("--write", "prepend the result to CHANGELOG.md (implies --by-tag)")
     .option("--format <format>", "output format: markdown or json", "markdown")
     .action(
@@ -361,6 +363,7 @@ export function buildProgram(): Command {
         fromTag?: string;
         toTag?: string;
         byTag?: boolean;
+        unreleased?: boolean;
         write?: boolean;
         format: string;
       }) => {
@@ -371,6 +374,21 @@ export function buildProgram(): Command {
           const json = opts.format === "json";
           if (json && opts.write) {
             throw new Error("--format json cannot be combined with --write");
+          }
+          if (opts.unreleased) {
+            if (
+              opts.from ||
+              opts.fromTag ||
+              opts.toTag ||
+              opts.to !== "HEAD" ||
+              opts.byTag ||
+              opts.write
+            ) {
+              throw new Error(
+                "--unreleased cannot be combined with --from/--to/--from-tag/--to-tag/--by-tag/--write",
+              );
+            }
+            opts.from = await latestVersionTag(getRoot());
           }
           if (opts.fromTag || opts.toTag) {
             if (opts.fromTag && opts.from) {

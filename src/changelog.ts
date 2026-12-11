@@ -179,6 +179,13 @@ export async function listVersionTags(cwd: string): Promise<string[]> {
     .filter((t) => /^v?\d/.test(t));
 }
 
+/** The newest version tag reachable from HEAD, or undefined when there is none. */
+export async function latestVersionTag(
+  cwd: string,
+): Promise<string | undefined> {
+  return (await listVersionTags(cwd))[0];
+}
+
 /**
  * One section per version tag (each covering the commits since the previous
  * tag), preceded by "Unreleased" when HEAD has commits after the newest tag.

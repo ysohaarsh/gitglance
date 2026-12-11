@@ -381,3 +381,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `health --ignore <check>` skips named checks entirely, so they affect neither the score, the pass total nor the output. Accepts repeated values or comma-separated lists, case-insensitive. New `ignoreChecks` in `src/health.ts`; unknown names fail with an error listing the available checks. Tests cover matching, no-op and unknown names; README documents it.
 - Decisions: ignored checks are removed (not shown as skipped) so `--fail-under` and `--json` agree with the displayed report; no config-file default yet; no new dependencies.
 - Next: `changelog --unreleased`.
+
+## 2026-12-11
+
+- Done: `changelog --unreleased` shows only commits since the latest version tag (whole history when no tag exists). New `latestVersionTag` in `src/changelog.ts` reusing `listVersionTags`; rejects combination with `--from/--to/--from-tag/--to-tag/--by-tag/--write`. Tests cover tag selection (ignoring non-version tags) and the no-tag case; README documents it.
+- Decisions: only version-like tags reachable from HEAD count; heading stays "Unreleased"; no new dependencies.
+- Next: `changelog --scope <name>`.

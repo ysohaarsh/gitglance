@@ -86,6 +86,6 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `health`: detect missing lockfile alongside package.json as an optional check
 - [x] `health`: flag files with merge-conflict markers committed
 - [x] `health --ignore <check>`: skip named checks from the score
-- [ ] `changelog --unreleased`: show only commits since the latest tag
+- [x] `changelog --unreleased`: show only commits since the latest tag
 - [ ] `changelog --scope <name>`: filter entries by Conventional Commit scope
 - [ ] `summary --model <id>`: choose the Claude model, with a config default

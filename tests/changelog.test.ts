@@ -11,6 +11,7 @@ import {
   gatherChangelogByTag,
   githubRepoUrl,
   groupCommits,
+  latestVersionTag,
   prependChangelog,
   resolveTag,
 } from "../src/changelog.js";
@@ -377,5 +378,26 @@ describe("formatChangelogJson", () => {
         groups: [],
       },
     ]);
+  });
+});
+
+describe("latestVersionTag", () => {
+  it("returns the newest version tag, ignoring non-version tags", async () => {
+    const { cwd, add, run } = makeRepo();
+    add("a", "feat: one");
+    run("tag", "v0.9.0");
+    add("b", "fix: two");
+    run("tag", "v0.10.0");
+    run("tag", "release-candidate");
+    add("c", "docs: three");
+    expect(await latestVersionTag(cwd)).toBe("v0.10.0");
+    const groups = await gatherChangelog(cwd, await latestVersionTag(cwd));
+    expect(groups.map((g) => g.type)).toEqual(["docs"]);
+  });
+
+  it("returns undefined without tags", async () => {
+    const { cwd, add } = makeRepo();
+    add("a", "feat: one");
+    expect(await latestVersionTag(cwd)).toBeUndefined();
   });
 });
