@@ -10,6 +10,7 @@ import {
   gatherChangelog,
   gatherChangelogByTag,
   githubRepoUrl,
+  filterByScope,
   groupCommits,
   latestVersionTag,
   prependChangelog,
@@ -399,5 +400,29 @@ describe("latestVersionTag", () => {
     const { cwd, add } = makeRepo();
     add("a", "feat: one");
     expect(await latestVersionTag(cwd)).toBeUndefined();
+  });
+});
+
+describe("filterByScope", () => {
+  const commit = (hash: string, subject: string): Commit =>
+    ({ hash, subject, body: "" }) as Commit;
+  const groups = groupCommits([
+    commit("a1", "feat(api): add endpoint"),
+    commit("b2", "fix(UI): button"),
+    commit("c3", "fix(api): crash"),
+    commit("d4", "chore: bump"),
+  ]);
+
+  it("keeps only matching scopes, case-insensitively, dropping empty groups", () => {
+    const out = filterByScope(groups, "API");
+    expect(out.map((g) => g.type)).toEqual(["feat", "fix"]);
+    expect(out.flatMap((g) => g.entries.map((e) => e.hash))).toEqual([
+      "a1",
+      "c3",
+    ]);
+  });
+
+  it("returns nothing for an unknown scope", () => {
+    expect(filterByScope(groups, "nope")).toEqual([]);
   });
 });

@@ -62,6 +62,23 @@ export function groupCommits(commits: Commit[]): ChangelogGroup[] {
   return order.flatMap((t) => groups.get(t) ?? []);
 }
 
+/**
+ * Keep only entries whose Conventional Commit scope equals `scope`
+ * (case-insensitive); groups left empty are dropped.
+ */
+export function filterByScope(
+  groups: ChangelogGroup[],
+  scope: string,
+): ChangelogGroup[] {
+  const wanted = scope.trim().toLowerCase();
+  return groups
+    .map((g) => ({
+      ...g,
+      entries: g.entries.filter((e) => e.scope?.toLowerCase() === wanted),
+    }))
+    .filter((g) => g.entries.length > 0);
+}
+
 export interface ChangelogLinks {
   /** Web URL of the repository, e.g. https://github.com/owner/repo */
   repoUrl: string;

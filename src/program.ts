@@ -2,7 +2,9 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Command } from "commander";
 import {
+  filterByScope,
   formatChangelog,
+  type ChangelogGroup,
   formatChangelogJson,
   formatChangelogSections,
   gatherChangelog,
@@ -354,6 +356,10 @@ export function buildProgram(): Command {
     .option("--to-tag <tag>", "like --to, but the ref must be an existing tag")
     .option("--by-tag", "split into one section per version tag")
     .option("--unreleased", "only commits since the latest version tag")
+    .option(
+      "--scope <name>",
+      "only entries with this Conventional Commit scope",
+    )
     .option("--write", "prepend the result to CHANGELOG.md (implies --by-tag)")
     .option("--format <format>", "output format: markdown or json", "markdown")
     .action(
@@ -364,6 +370,7 @@ export function buildProgram(): Command {
         toTag?: string;
         byTag?: boolean;
         unreleased?: boolean;
+        scope?: string;
         write?: boolean;
         format: string;
       }) => {
@@ -372,6 +379,18 @@ export function buildProgram(): Command {
             throw new Error('--format must be "markdown" or "json"');
           }
           const json = opts.format === "json";
+          const scoped = <T extends { groups: ChangelogGroup[] }>(
+            items: T[],
+          ): T[] =>
+            opts.scope
+              ? items.map((i) => ({
+                  ...i,
+                  groups: filterByScope(i.groups, opts.scope as string),
+                }))
+              : items;
+          if (opts.scope !== undefined && opts.write) {
+            throw new Error("--scope cannot be combined with --write");
+          }
           if (json && opts.write) {
             throw new Error("--format json cannot be combined with --write");
           }
@@ -419,7 +438,7 @@ export function buildProgram(): Command {
             if (opts.from || opts.to !== "HEAD") {
               throw new Error("--by-tag cannot be combined with --from/--to");
             }
-            const sections = await gatherChangelogByTag(getRoot());
+            const sections = scoped(await gatherChangelogByTag(getRoot()));
             console.log(
               json
                 ? formatChangelogJson(sections)
@@ -427,7 +446,14 @@ export function buildProgram(): Command {
             );
             return;
           }
-          const groups = await gatherChangelog(getRoot(), opts.from, opts.to);
+          const rawGroups = await gatherChangelog(
+            getRoot(),
+            opts.from,
+            opts.to,
+          );
+          const groups = opts.scope
+            ? filterByScope(rawGroups, opts.scope)
+            : rawGroups;
           const heading = opts.to === "HEAD" ? "Unreleased" : opts.to;
           const repoUrl = await originRepoUrl(getRoot());
           const links = repoUrl

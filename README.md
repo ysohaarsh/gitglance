@@ -210,6 +210,7 @@ When `origin` is a GitHub remote, commit hashes link to the commit and ranges/se
 npx gitglance changelog --from v1.0.0 --to HEAD   # Markdown changelog grouped by commit type
 npx gitglance changelog --from-tag v1.0.0 --to-tag v1.1.0   # same, but unknown tags give a friendly error
 npx gitglance changelog --unreleased   # only commits since the latest version tag
+npx gitglance changelog --scope api   # only entries with the Conventional Commit scope "api" (case-insensitive)
 npx gitglance changelog --by-tag   # one section per version tag (plus Unreleased)
 npx gitglance changelog --format json   # structured output: versions > breakingChanges + groups by type > entries (with commit URLs)
 # breaking commits (`!` or a `BREAKING CHANGE:` footer) also get a leading "Breaking changes" section

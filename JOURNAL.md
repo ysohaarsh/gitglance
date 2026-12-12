@@ -387,3 +387,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `changelog --unreleased` shows only commits since the latest version tag (whole history when no tag exists). New `latestVersionTag` in `src/changelog.ts` reusing `listVersionTags`; rejects combination with `--from/--to/--from-tag/--to-tag/--by-tag/--write`. Tests cover tag selection (ignoring non-version tags) and the no-tag case; README documents it.
 - Decisions: only version-like tags reachable from HEAD count; heading stays "Unreleased"; no new dependencies.
 - Next: `changelog --scope <name>`.
+
+## 2026-12-12
+
+- Done: `changelog --scope <name>` keeps only entries whose Conventional Commit scope matches (case-insensitive); groups left empty are dropped. New pure `filterByScope` in `src/changelog.ts`, applied to the single-range and `--by-tag` outputs (markdown and JSON). Rejected with `--write` so CHANGELOG.md is never written with a partial history. Tests cover matching, case-insensitivity and unknown scopes; README documents it.
+- Decisions: exact scope match (no globbing); empty result prints just the heading; no new dependencies.
+- Next: `summary --model <id>`.
