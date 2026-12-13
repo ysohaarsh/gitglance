@@ -88,4 +88,4 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `health --ignore <check>`: skip named checks from the score
 - [x] `changelog --unreleased`: show only commits since the latest tag
 - [x] `changelog --scope <name>`: filter entries by Conventional Commit scope
-- [ ] `summary --model <id>`: choose the Claude model, with a config default
+- [x] `summary --model <id>`: choose the Claude model, with a config default

@@ -482,15 +482,25 @@ export function buildProgram(): Command {
       "summarize commits since this date (overrides --days)",
     )
     .option("--dry-run", "print the prompt without calling the API")
+    .option("--model <id>", "Claude model to use (default: claude-haiku-5-5)")
     .action(
       async (
-        opts: { days: string; since?: string; dryRun?: boolean },
+        opts: {
+          days: string;
+          since?: string;
+          dryRun?: boolean;
+          model?: string;
+        },
         cmd: Command,
       ) => {
         try {
           const config = loadConfig(getRoot());
           const days = fromConfig(cmd, "days", opts.days, config.days);
           opts.since ??= config.since;
+          opts.model ??= config.model;
+          if (opts.model !== undefined && opts.model.trim() === "") {
+            throw new Error("--model must not be empty");
+          }
           if (!Number.isInteger(days) || days <= 0) {
             throw new Error("--days must be a positive integer");
           }
@@ -502,6 +512,7 @@ export function buildProgram(): Command {
               undefined,
               opts.dryRun === true,
               opts.since,
+              opts.model,
             ),
           );
         } catch (err) {

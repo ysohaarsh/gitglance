@@ -87,6 +87,21 @@ describe("summary", () => {
     expect(body).toContain("feat: hello");
   });
 
+  it("sends the requested model to the API", async () => {
+    const f = okFetch("ok");
+    await summarize(
+      repo(),
+      7,
+      { ANTHROPIC_API_KEY: "k" },
+      f,
+      false,
+      undefined,
+      "m-1",
+    );
+    const body = JSON.parse(vi.mocked(f).mock.calls[0]?.[1].body ?? "{}");
+    expect(body.model).toBe("m-1");
+  });
+
   it("--since replaces the days range in the prompt", async () => {
     const f = okFetch("x");
     const out = await summarize(repo(), 7, {}, f, true, "2000-01-01");

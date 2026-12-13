@@ -393,3 +393,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `changelog --scope <name>` keeps only entries whose Conventional Commit scope matches (case-insensitive); groups left empty are dropped. New pure `filterByScope` in `src/changelog.ts`, applied to the single-range and `--by-tag` outputs (markdown and JSON). Rejected with `--write` so CHANGELOG.md is never written with a partial history. Tests cover matching, case-insensitivity and unknown scopes; README documents it.
 - Decisions: exact scope match (no globbing); empty result prints just the heading; no new dependencies.
 - Next: `summary --model <id>`.
+
+## 2026-12-13
+
+- Done: `summary --model <id>` selects the Claude model (default `claude-haiku-5-5`); `.gitglancerc.json` accepts a `model` default that the flag overrides. `summarize` takes an optional model passed through to `requestSummary`; empty values are rejected. Tests cover the request body model and config parsing; README documents it.
+- Decisions: no model-name validation (new models appear often; the API reports unknown ones); no new dependencies.
+- Next: all roadmap tasks are checked, so the next run should add 10 new tasks.

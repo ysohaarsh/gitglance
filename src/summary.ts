@@ -81,6 +81,7 @@ export async function summarize(
   fetchFn?: FetchLike,
   dryRun = false,
   since?: string,
+  model?: string,
 ): Promise<string> {
   const apiKey = env.ANTHROPIC_API_KEY;
   if (!dryRun && !apiKey) return NO_KEY_MESSAGE;
@@ -92,5 +93,5 @@ export async function summarize(
   }
   const prompt = buildPrompt(commits, days, since);
   if (dryRun) return prompt;
-  return requestSummary(prompt, apiKey as string, fetchFn);
+  return requestSummary(prompt, apiKey as string, fetchFn, model);
 }

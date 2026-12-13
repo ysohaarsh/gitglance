@@ -11,6 +11,7 @@ export interface Config {
   staleDays?: number;
   days?: number;
   failUnder?: number;
+  model?: string;
 }
 
 const NUMBER_KEYS = [
@@ -20,7 +21,7 @@ const NUMBER_KEYS = [
   "days",
   "failUnder",
 ] as const;
-const STRING_KEYS = ["since", "until"] as const;
+const STRING_KEYS = ["since", "until", "model"] as const;
 
 /** Validate parsed JSON into a Config; throws a descriptive error. */
 export function parseConfig(raw: unknown): Config {

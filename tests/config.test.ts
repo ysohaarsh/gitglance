@@ -14,6 +14,15 @@ afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
+describe("config model", () => {
+  it("accepts a string model and rejects other types", () => {
+    expect(parseConfig({ model: "claude-sonnet-5-5" }).model).toBe(
+      "claude-sonnet-5-5",
+    );
+    expect(() => parseConfig({ model: 3 })).toThrow(/"model" must be a string/);
+  });
+});
+
 describe("config", () => {
   it("returns {} when the file is missing", () => {
     expect(loadConfig(tmp())).toEqual({});

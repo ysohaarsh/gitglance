@@ -131,7 +131,7 @@ Put a `.gitglancerc.json` in the repository root to set defaults (it is also fou
 }
 ```
 
-Supported keys: `limit`, `since`, `until` (stats; `since` also applies to summary), `maxFileSize`, `staleDays`, `failUnder` (health, 0-100) and `days` (summary). Unknown keys or wrong types produce an error.
+Supported keys: `limit`, `since`, `until` (stats; `since` also applies to summary), `maxFileSize`, `staleDays`, `failUnder` (health, 0-100) and `days` and `model` (summary). Unknown keys or wrong types produce an error.
 
 ### Analyzing another repository
 
@@ -223,6 +223,7 @@ npx gitglance changelog --write    # prepend new sections to CHANGELOG.md (Unrel
 export ANTHROPIC_API_KEY=...
 npx gitglance summary --days 7   # AI summary of the last 7 days of commits
 npx gitglance summary --since 2026-11-01   # summarize everything since a date (overrides --days)
+npx gitglance summary --model claude-sonnet-5-5   # choose the Claude model (default: claude-haiku-5-5)
 ```
 
 `--dry-run` prints the exact prompt that would be sent, without needing a key or making any network call:
