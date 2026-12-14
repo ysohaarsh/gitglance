@@ -89,3 +89,16 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `changelog --unreleased`: show only commits since the latest tag
 - [x] `changelog --scope <name>`: filter entries by Conventional Commit scope
 - [x] `summary --model <id>`: choose the Claude model, with a config default
+
+## Phase 10: next ideas
+
+- [ ] `stats --top-files <n>`: configurable number of churn hotspots shown
+- [ ] `stats --format json` alias consistency: accept `--format json` alongside `--json`
+- [ ] `stats`: lines added/removed per contributor
+- [ ] `stats --path <dir>`: restrict stats to commits touching a subdirectory
+- [ ] `health`: detect a missing `.editorconfig` or formatter config as an optional check
+- [ ] `health --only <check>`: run only the named checks (inverse of `--ignore`)
+- [ ] `health`: config-file default for `ignore` checks
+- [ ] `changelog --include-type <type>`: restrict the changelog to chosen commit types
+- [ ] `changelog --format markdown --no-links`: disable commit/compare links explicitly
+- [ ] `summary --max-commits <n>`: cap commits included in the prompt to bound token usage

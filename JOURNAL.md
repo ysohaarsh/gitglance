@@ -399,3 +399,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `summary --model <id>` selects the Claude model (default `claude-haiku-5-5`); `.gitglancerc.json` accepts a `model` default that the flag overrides. `summarize` takes an optional model passed through to `requestSummary`; empty values are rejected. Tests cover the request body model and config parsing; README documents it.
 - Decisions: no model-name validation (new models appear often; the API reports unknown ones); no new dependencies.
 - Next: all roadmap tasks are checked, so the next run should add 10 new tasks.
+
+## 2026-12-14
+
+- Done: all roadmap tasks were checked, so added Phase 10 with 10 new tasks (stats, health, changelog and summary refinements) consistent with the README vision. No code changes today.
+- Decisions: ordered smallest/most self-contained first; no new dependencies.
+- Next: `stats --top-files <n>`.
