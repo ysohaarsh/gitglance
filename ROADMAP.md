@@ -92,7 +92,7 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 
 ## Phase 10: next ideas
 
-- [ ] `stats --top-files <n>`: configurable number of churn hotspots shown
+- [x] `stats --top-files <n>`: configurable number of churn hotspots shown
 - [ ] `stats --format json` alias consistency: accept `--format json` alongside `--json`
 - [ ] `stats`: lines added/removed per contributor
 - [ ] `stats --path <dir>`: restrict stats to commits touching a subdirectory

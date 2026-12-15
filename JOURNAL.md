@@ -405,3 +405,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: all roadmap tasks were checked, so added Phase 10 with 10 new tasks (stats, health, changelog and summary refinements) consistent with the README vision. No code changes today.
 - Decisions: ordered smallest/most self-contained first; no new dependencies.
 - Next: `stats --top-files <n>`.
+
+## 2026-12-15
+
+- Done: `stats --top-files <n>` sets how many most-changed files are shown, independent of `--limit` (which keeps controlling contributors). Defaults to `--limit`; applies to text, JSON, CSV and Markdown output; invalid values fail with a clear error. Tests cover the independent limit and validation; README documents it.
+- Decisions: no config-file key yet; no new dependencies.
+- Next: `stats --format json` alias consistency.

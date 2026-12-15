@@ -152,4 +152,28 @@ describe("stats --branch", () => {
       err.mockRestore();
     }
   });
+
+  it("limits hotspots with --top-files independently of --limit", async () => {
+    const dir = repo();
+    const all = JSON.parse(await stats(dir, "--branch", "feature"));
+    expect(all.hotspots.length).toBe(2);
+    const one = JSON.parse(
+      await stats(dir, "--branch", "feature", "--top-files", "1"),
+    );
+    expect(one.hotspots.length).toBe(1);
+  });
+
+  it("rejects an invalid --top-files value", async () => {
+    const dir = repo();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const prev = process.exitCode;
+    try {
+      await stats(dir, "--top-files", "x");
+      expect(String(err.mock.calls[0]?.[0])).toContain("--top-files");
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = prev;
+      err.mockRestore();
+    }
+  });
 });

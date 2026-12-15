@@ -122,6 +122,10 @@ export function buildProgram(): Command {
     .option("--charts", "show commits per weekday and per hour")
     .option("--by-month", "show commits per calendar month")
     .option("--hotspots", "show the most-changed files")
+    .option(
+      "--top-files <n>",
+      "number of most-changed files to show (default: --limit)",
+    )
     .option("--streaks", "show longest and current daily commit streaks")
     .option("--pace", "show average commits per week and the busiest day")
     .option("--bus-factor", "estimate how many people own most of the commits")
@@ -151,6 +155,7 @@ export function buildProgram(): Command {
           charts?: boolean;
           byMonth?: boolean;
           hotspots?: boolean;
+          topFiles?: string;
           exclude?: string[];
           streaks?: boolean;
           pace?: boolean;
@@ -174,6 +179,11 @@ export function buildProgram(): Command {
           if (!Number.isInteger(limit) || limit < 0) {
             throw new Error("--limit must be a non-negative integer");
           }
+          const fileLimit =
+            opts.topFiles === undefined ? limit : Number(opts.topFiles);
+          if (!Number.isInteger(fileLimit) || fileLimit < 0) {
+            throw new Error("--top-files must be a non-negative integer");
+          }
           if (!["text", "json", "csv", "markdown"].includes(opts.format)) {
             throw new Error(
               "--format must be one of: text, json, csv, markdown",
@@ -194,17 +204,29 @@ export function buildProgram(): Command {
             range,
           );
           if (format === "csv") {
-            const hotspots = await gatherChurn(getRoot(), limit, churnRange);
+            const hotspots = await gatherChurn(
+              getRoot(),
+              fileLimit,
+              churnRange,
+            );
             console.log(formatCsv(top, hotspots));
             return;
           }
           if (format === "markdown") {
-            const hotspots = await gatherChurn(getRoot(), limit, churnRange);
+            const hotspots = await gatherChurn(
+              getRoot(),
+              fileLimit,
+              churnRange,
+            );
             console.log(formatMarkdown(top, hotspots));
             return;
           }
           if (format === "json") {
-            const hotspots = await gatherChurn(getRoot(), limit, churnRange);
+            const hotspots = await gatherChurn(
+              getRoot(),
+              fileLimit,
+              churnRange,
+            );
             console.log(
               JSON.stringify(
                 buildJsonReport(stats, top, hotspots, commits),
@@ -244,7 +266,7 @@ export function buildProgram(): Command {
                 : "",
               opts.hotspots
                 ? formatChurn(
-                    await gatherChurn(getRoot(), limit, churnRange),
+                    await gatherChurn(getRoot(), fileLimit, churnRange),
                     paint,
                   )
                 : "",
