@@ -93,7 +93,7 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 ## Phase 10: next ideas
 
 - [x] `stats --top-files <n>`: configurable number of churn hotspots shown
-- [ ] `stats --format json` alias consistency: accept `--format json` alongside `--json`
+- [x] `--json` / `--format json` alias consistency across stats, health and changelog
 - [ ] `stats`: lines added/removed per contributor
 - [ ] `stats --path <dir>`: restrict stats to commits touching a subdirectory
 - [ ] `health`: detect a missing `.editorconfig` or formatter config as an optional check

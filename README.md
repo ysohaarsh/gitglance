@@ -193,7 +193,7 @@ npx gitglance health --stale-days 30       # flag local branches idle for >= 30 
                                            # unmerged ones idle for twice that are reported separately
 npx gitglance health --fail-under 80       # exit 1 if the score is below 80 (for CI)
 npx gitglance health --ignore "TODO/FIXME" # skip named checks (repeatable or comma-separated)
-npx gitglance health --json                # machine-readable report: score, per-check results, deductions
+npx gitglance health --json                # machine-readable report: score, per-check results, deductions (alias: --format json)
 ```
 
 ### `changelog`
@@ -214,7 +214,7 @@ npx gitglance changelog --from-tag v1.0.0 --to-tag v1.1.0   # same, but unknown 
 npx gitglance changelog --unreleased   # only commits since the latest version tag
 npx gitglance changelog --scope api   # only entries with the Conventional Commit scope "api" (case-insensitive)
 npx gitglance changelog --by-tag   # one section per version tag (plus Unreleased)
-npx gitglance changelog --format json   # structured output: versions > breakingChanges + groups by type > entries (with commit URLs)
+npx gitglance changelog --format json   # (alias: --json) structured output: versions > breakingChanges + groups by type > entries (with commit URLs)
 # breaking commits (`!` or a `BREAKING CHANGE:` footer) also get a leading "Breaking changes" section
 npx gitglance changelog --write    # prepend new sections to CHANGELOG.md (Unreleased is refreshed)
 ```

@@ -306,6 +306,7 @@ export function buildProgram(): Command {
       "skip the named checks (see output for names); repeatable or comma-separated",
     )
     .option("--json", "print a machine-readable JSON report")
+    .option("--format <format>", "output format: text or json", "text")
     .action(
       async (
         opts: {
@@ -314,9 +315,15 @@ export function buildProgram(): Command {
           failUnder?: string;
           ignore?: string[];
           json?: boolean;
+          format: string;
         },
         cmd: Command,
       ) => {
+        if (opts.format !== "text" && opts.format !== "json") {
+          console.error('--format must be "text" or "json"');
+          process.exitCode = 1;
+          return;
+        }
         const config = loadConfig(getRoot());
         const failUnder =
           opts.failUnder === undefined
@@ -353,7 +360,7 @@ export function buildProgram(): Command {
         ];
         const checks = ignoreChecks(allChecks, opts.ignore ?? []);
         console.log(
-          opts.json
+          opts.json || opts.format === "json"
             ? JSON.stringify(buildHealthReport(checks), null, 2)
             : formatHealth(checks, createPainter(shouldColor())),
         );
@@ -384,8 +391,10 @@ export function buildProgram(): Command {
     )
     .option("--write", "prepend the result to CHANGELOG.md (implies --by-tag)")
     .option("--format <format>", "output format: markdown or json", "markdown")
+    .option("--json", "shorthand for --format json")
     .action(
       async (opts: {
+        json?: boolean;
         from?: string;
         to: string;
         fromTag?: string;
@@ -400,7 +409,7 @@ export function buildProgram(): Command {
           if (opts.format !== "markdown" && opts.format !== "json") {
             throw new Error('--format must be "markdown" or "json"');
           }
-          const json = opts.format === "json";
+          const json = opts.json || opts.format === "json";
           const scoped = <T extends { groups: ChangelogGroup[] }>(
             items: T[],
           ): T[] =>

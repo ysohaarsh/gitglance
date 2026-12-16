@@ -163,6 +163,40 @@ describe("stats --branch", () => {
     expect(one.hotspots.length).toBe(1);
   });
 
+  async function run(dir: string, ...args: string[]): Promise<string> {
+    let out = "";
+    const log = vi.spyOn(console, "log").mockImplementation((m: string) => {
+      out += `${m}\n`;
+    });
+    try {
+      await buildProgram().parseAsync([
+        "node",
+        "gitglance",
+        "--repo",
+        dir,
+        ...args,
+      ]);
+    } finally {
+      log.mockRestore();
+    }
+    return out;
+  }
+
+  it("accepts --format json for health, matching --json", async () => {
+    const dir = repo();
+    const a = JSON.parse(await run(dir, "health", "--format", "json"));
+    const b = JSON.parse(await run(dir, "health", "--json"));
+    expect(a).toEqual(b);
+    expect(typeof a.score).toBe("number");
+  });
+
+  it("accepts --json for changelog, matching --format json", async () => {
+    const dir = repo();
+    const a = JSON.parse(await run(dir, "changelog", "--json"));
+    const b = JSON.parse(await run(dir, "changelog", "--format", "json"));
+    expect(a).toEqual(b);
+  });
+
   it("rejects an invalid --top-files value", async () => {
     const dir = repo();
     const err = vi.spyOn(console, "error").mockImplementation(() => {});

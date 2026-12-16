@@ -411,3 +411,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `stats --top-files <n>` sets how many most-changed files are shown, independent of `--limit` (which keeps controlling contributors). Defaults to `--limit`; applies to text, JSON, CSV and Markdown output; invalid values fail with a clear error. Tests cover the independent limit and validation; README documents it.
 - Decisions: no config-file key yet; no new dependencies.
 - Next: `stats --format json` alias consistency.
+
+## 2026-12-16
+
+- Done: `--json` and `--format json` are now interchangeable on every command. `stats` already supported both, so the gap was `health` (new `--format <text|json>`) and `changelog` (new `--json` shorthand). Invalid health formats fail with a clear error. Tests cover both aliases producing identical output; README notes the aliases.
+- Decisions: `--json` wins over any other `--format` value, as it already did for `stats`; no new dependencies.
+- Next: `stats`: lines added/removed per contributor.
