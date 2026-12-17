@@ -90,6 +90,8 @@ Commits per week: 14.2
 Busiest day: 2026-03-04 (23 commits)
 ```
 
+Use `--lines` to add lines added/removed per contributor (top `--limit` by total lines changed; also under `lines` in JSON output; binary files are ignored).
+
 Use `--top-files <n>` to show a different number of files than `--limit` (it applies to text, JSON, CSV and Markdown output).
 
 Add `--hotspots` to list the most-changed files (commits touching each file, honoring `--limit`):

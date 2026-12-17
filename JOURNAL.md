@@ -417,3 +417,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `--json` and `--format json` are now interchangeable on every command. `stats` already supported both, so the gap was `health` (new `--format <text|json>`) and `changelog` (new `--json` shorthand). Invalid health formats fail with a clear error. Tests cover both aliases producing identical output; README notes the aliases.
 - Decisions: `--json` wins over any other `--format` value, as it already did for `stats`; no new dependencies.
 - Next: `stats`: lines added/removed per contributor.
+
+## 2026-12-17
+
+- Done: `stats --lines` shows lines added/removed per contributor (top `--limit`, ranked by total lines changed) and adds a `lines` array to `--json` output. New `src/lines.ts` parses `git log --numstat`, grouping by lowercased email and ignoring binary files. Tests cover parsing, ranking, formatting and a real repo; README documents it.
+- Decisions: opt-in flag since numstat is slower on big repos; not added to CSV/Markdown output yet; renames disabled so counts are per path; no new dependencies.
+- Next: `stats --path <dir>`.

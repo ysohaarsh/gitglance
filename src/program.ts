@@ -15,6 +15,7 @@ import {
   originRepoUrl,
 } from "./changelog.js";
 import { formatChurn, gatherChurn } from "./churn.js";
+import { formatLines, gatherLines } from "./lines.js";
 import { refExists } from "./git.js";
 import { compareStats, formatComparison } from "./compare.js";
 import { formatCsv } from "./csv.js";
@@ -126,6 +127,7 @@ export function buildProgram(): Command {
       "--top-files <n>",
       "number of most-changed files to show (default: --limit)",
     )
+    .option("--lines", "show lines added and removed per contributor")
     .option("--streaks", "show longest and current daily commit streaks")
     .option("--pace", "show average commits per week and the busiest day")
     .option("--bus-factor", "estimate how many people own most of the commits")
@@ -157,6 +159,7 @@ export function buildProgram(): Command {
           hotspots?: boolean;
           topFiles?: string;
           exclude?: string[];
+          lines?: boolean;
           streaks?: boolean;
           pace?: boolean;
           busFactor?: boolean;
@@ -227,12 +230,12 @@ export function buildProgram(): Command {
               fileLimit,
               churnRange,
             );
+            const report = buildJsonReport(stats, top, hotspots, commits);
+            const lines = opts.lines
+              ? await gatherLines(getRoot(), limit, range)
+              : undefined;
             console.log(
-              JSON.stringify(
-                buildJsonReport(stats, top, hotspots, commits),
-                null,
-                2,
-              ),
+              JSON.stringify(lines ? { ...report, lines } : report, null, 2),
             );
             return;
           }
@@ -259,6 +262,9 @@ export function buildProgram(): Command {
               formatStats(stats, paint),
               comparison,
               formatContributors(top, paint),
+              opts.lines
+                ? formatLines(await gatherLines(getRoot(), limit, range), paint)
+                : "",
               opts.streaks ? formatStreaks(computeStreaks(commits), paint) : "",
               opts.pace ? formatPace(computePace(commits), paint) : "",
               opts.busFactor
