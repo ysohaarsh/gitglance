@@ -423,3 +423,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `stats --lines` shows lines added/removed per contributor (top `--limit`, ranked by total lines changed) and adds a `lines` array to `--json` output. New `src/lines.ts` parses `git log --numstat`, grouping by lowercased email and ignoring binary files. Tests cover parsing, ranking, formatting and a real repo; README documents it.
 - Decisions: opt-in flag since numstat is slower on big repos; not added to CSV/Markdown output yet; renames disabled so counts are per path; no new dependencies.
 - Next: `stats --path <dir>`.
+
+## 2026-12-18
+
+- Done: `stats --path <dir>` restricts every stats section (commits, contributors, charts, hotspots, `--lines`, `--compare`) to commits touching a file or subdirectory. New `path` log option and `pathArgs` helper in `src/git.ts` appends `-- <path>` to each `git log` call. Tests cover the helper and a real repo across commits, lines and churn; README documents it.
+- Decisions: path is passed to git verbatim (relative to the repo root as git interprets it from `--repo`); no config key; no new dependencies.
+- Next: `health`: detect a missing `.editorconfig` or formatter config.

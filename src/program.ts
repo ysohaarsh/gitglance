@@ -134,6 +134,7 @@ export function buildProgram(): Command {
     .option("--since <date>", "only count commits after this date")
     .option("--until <date>", "only count commits before this date")
     .option("--author <text>", "only count commits by this name or email")
+    .option("--path <dir>", "only count commits touching this path")
     .option("--branch <name>", "analyze this branch or ref instead of HEAD")
     .option("--no-merges", "ignore merge commits in all stats")
     .option(
@@ -169,6 +170,7 @@ export function buildProgram(): Command {
           until?: string;
           author?: string;
           branch?: string;
+          path?: string;
           compare?: string;
           merges: boolean;
         },
@@ -198,6 +200,7 @@ export function buildProgram(): Command {
             until: opts.until,
             author: opts.author,
             range: opts.branch,
+            path: opts.path,
             noMerges: !opts.merges,
           };
           const churnRange = { ...range, exclude: opts.exclude };

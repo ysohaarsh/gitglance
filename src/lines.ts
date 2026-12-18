@@ -1,6 +1,7 @@
 import { plain, type Painter } from "./color.js";
 import {
   authorArgs,
+  pathArgs,
   hasCommits,
   isGitRepo,
   type LogOptions,
@@ -78,7 +79,7 @@ export async function gatherLines(
   limit: number,
   range: Pick<
     LogOptions,
-    "since" | "until" | "author" | "range" | "noMerges"
+    "since" | "until" | "author" | "range" | "noMerges" | "path"
   > = {},
 ): Promise<ContributorLines[]> {
   if (!(await isGitRepo(cwd))) {
@@ -95,6 +96,6 @@ export async function gatherLines(
   if (range.until) args.push(`--until=${range.until}`);
   if (range.author) args.push(...authorArgs(range.author));
   if (range.noMerges) args.push("--no-merges");
-  args.push(range.range ?? "HEAD");
+  args.push(range.range ?? "HEAD", ...pathArgs(range.path));
   return topLines(parseLines(await runGit(cwd, args)), limit);
 }

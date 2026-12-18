@@ -38,6 +38,8 @@ npx gitglance stats --since 2026-01-01 --until 2026-02-01
 
 Use `--author <text>` to restrict every section to commits whose author name or email contains the text (case-insensitive), e.g. `npx gitglance stats --author ada`. It combines with `--since`/`--until`.
 
+Use `--path <dir>` to only count commits that touch a file or subdirectory, e.g. `npx gitglance stats --path src/api`. Contributors, charts, hotspots and `--lines` all reflect just those commits.
+
 Use `--no-merges` to ignore merge commits in every section (counts, contributors, charts, hotspots).
 
 Use `--compare <ref>` to show commit and contributor deltas of the analyzed ref (HEAD, or `--branch`) versus another ref, e.g. `npx gitglance stats --compare v1.0.0`:

@@ -36,6 +36,8 @@ export interface LogOptions {
   range?: string;
   /** Skip merge commits. */
   noMerges?: boolean;
+  /** Only commits touching this path (file or directory). */
+  path?: string;
   maxCount?: number;
 }
 
@@ -115,6 +117,11 @@ export function authorArgs(author: string): string[] {
   return ["--fixed-strings", "--regexp-ignore-case", `--author=${author}`];
 }
 
+/** Trailing `git log` args limiting history to `path` (empty when unset). */
+export function pathArgs(path: string | undefined): string[] {
+  return path ? ["--", path] : [];
+}
+
 /** Commits newest first. Returns [] for a repository with no commits. */
 export async function getCommits(
   cwd: string,
@@ -129,7 +136,7 @@ export async function getCommits(
   if (options.noMerges) args.push("--no-merges");
   if (options.maxCount !== undefined)
     args.push(`--max-count=${options.maxCount}`);
-  args.push(options.range ?? "HEAD");
+  args.push(options.range ?? "HEAD", ...pathArgs(options.path));
   return parseLog(await runGit(cwd, args));
 }
 
