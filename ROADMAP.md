@@ -96,7 +96,7 @@ Tasks are done top to bottom, one per day. Edit freely to steer the project.
 - [x] `--json` / `--format json` alias consistency across stats, health and changelog
 - [x] `stats`: lines added/removed per contributor
 - [x] `stats --path <dir>`: restrict stats to commits touching a subdirectory
-- [ ] `health`: detect a missing `.editorconfig` or formatter config as an optional check
+- [x] `health`: detect a missing `.editorconfig` or formatter config as an optional check
 - [ ] `health --only <check>`: run only the named checks (inverse of `--ignore`)
 - [ ] `health`: config-file default for `ignore` checks
 - [ ] `changelog --include-type <type>`: restrict the changelog to chosen commit types

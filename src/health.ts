@@ -78,7 +78,30 @@ export function findLockfile(root: string): string | undefined {
   return LOCKFILES.find((f) => existsSync(join(root, f)));
 }
 
-/** Optional checks: CONTRIBUTING, SECURITY (root, .github or docs), tests, and a lockfile when package.json exists. */
+const FORMATTER_CONFIGS = [
+  /^\.editorconfig$/,
+  /^\.prettierrc(\.[a-z0-9]+)?$/,
+  /^prettier\.config\.[a-z]+$/,
+  /^biome\.jsonc?$/,
+  /^\.clang-format$/,
+  /^rustfmt\.toml$/,
+  /^\.rustfmt\.toml$/,
+  /^\.style\.yapf$/,
+  /^\.scalafmt\.conf$/,
+];
+
+/** The first editor/formatter config file in the repo root; undefined when absent. */
+export function findFormatterConfig(root: string): string | undefined {
+  try {
+    return readdirSync(root).find((f) =>
+      FORMATTER_CONFIGS.some((p) => p.test(f)),
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+/** Optional checks: CONTRIBUTING, SECURITY (root, .github or docs), tests, formatter config, and a lockfile when package.json exists. */
 export function checkOptional(root: string): HealthCheck[] {
   const find = (pattern: RegExp): string | undefined => {
     for (const dir of ["", ".github", "docs"]) {
@@ -93,6 +116,7 @@ export function checkOptional(root: string): HealthCheck[] {
     ["CONTRIBUTING", find(/^contributing(\.[a-z]+)?$/i)],
     ["SECURITY", find(/^security(\.[a-z]+)?$/i)],
     ["Tests", findTests(root)],
+    ["Formatter", findFormatterConfig(root)],
   ];
   if (existsSync(join(root, "package.json"))) {
     found.push(["Lockfile", findLockfile(root)]);

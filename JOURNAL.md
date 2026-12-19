@@ -429,3 +429,9 @@ Daily log of what was built, decisions made, and what's next.
 - Done: `stats --path <dir>` restricts every stats section (commits, contributors, charts, hotspots, `--lines`, `--compare`) to commits touching a file or subdirectory. New `path` log option and `pathArgs` helper in `src/git.ts` appends `-- <path>` to each `git log` call. Tests cover the helper and a real repo across commits, lines and churn; README documents it.
 - Decisions: path is passed to git verbatim (relative to the repo root as git interprets it from `--repo`); no config key; no new dependencies.
 - Next: `health`: detect a missing `.editorconfig` or formatter config.
+
+## 2026-12-19
+
+- Done: `health` gains an optional "Formatter" check that passes when the repo root has `.editorconfig` or a known formatter config (Prettier, Biome, clang-format, rustfmt, yapf, scalafmt). Optional, so it never affects the score. New `findFormatterConfig` in `src/health.ts`; tests and README example updated.
+- Decisions: root-only lookup; no new dependencies.
+- Next: `health --only <check>`.

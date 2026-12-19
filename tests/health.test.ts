@@ -7,6 +7,7 @@ import {
   checkBasics,
   checkOptional,
   findTests,
+  findFormatterConfig,
   findLockfile,
   checkConflictMarkers,
   checkSecrets,
@@ -308,6 +309,22 @@ describe("optional checks", () => {
     expect(
       checkOptional(missing).find((c) => c.name === "Lockfile")?.passed,
     ).toBe(true);
+  });
+
+  it("detects an editorconfig or formatter config", () => {
+    const root = tmp();
+    expect(findFormatterConfig(root)).toBeUndefined();
+    expect(
+      checkOptional(root).find((c) => c.name === "Formatter"),
+    ).toMatchObject({ passed: false, optional: true });
+
+    writeFileSync(join(root, ".prettierrc.json"), "{}");
+    expect(findFormatterConfig(root)).toBe(".prettierrc.json");
+    const other = tmp();
+    writeFileSync(join(other, ".editorconfig"), "root = true");
+    expect(
+      checkOptional(other).find((c) => c.name === "Formatter")?.detail,
+    ).toBe(".editorconfig");
   });
 
   it("detects a test directory or a real npm test script", () => {

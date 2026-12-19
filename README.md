@@ -184,8 +184,9 @@ PASS  Conflict markers  none found
 WARN  CONTRIBUTING    not found (optional)
 WARN  SECURITY        not found (optional)
 PASS  Tests           tests/
+PASS  Formatter       .prettierrc.json
 PASS  Lockfile        package-lock.json
-9/10 checks passed
+9/11 checks passed
 Score: 85/100
 Points lost:
 -17  TODO/FIXME: 12 in 5 files: src/health.ts (4), JOURNAL.md (3), README.md (2), +2 more
